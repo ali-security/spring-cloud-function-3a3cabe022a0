@@ -1,0 +1,25 @@
+name: seal-build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Drop repo.spring.io profile from maven.config
+        run: ': > .mvn/maven.config'
+      - name: Build jar (tests run on Travis)
+        run: ./mvnw -B -V -ntp install -DskipTests=true -pl spring-cloud-function-context -am
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spring-cloud-function-context
+          path: spring-cloud-function-context/target/spring-cloud-function-context-3.2.3.jar
+          if-no-files-found: error

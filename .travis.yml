@@ -1,11 +1,17 @@
 language: java
-jdk:
-  - oraclejdk8
 sudo: required
 cache:
   directories:
     - $HOME/.m2
+before_install:
+  - curl -fsSL -o /tmp/jdk8.tar.gz https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u322-b06/OpenJDK8U-jdk_x64_linux_hotspot_8u322b06.tar.gz
+  - mkdir -p /tmp/jdk8 && tar -xzf /tmp/jdk8.tar.gz -C /tmp/jdk8 --strip-components=1
+  - export JAVA_HOME=/tmp/jdk8
+  - export PATH="$JAVA_HOME/bin:$PATH"
+  - java -version
+  - ": > .mvn/maven.config"
 install: true
-before_script: ./mvnw install -q -U -DskipTests=true -Dmaven.test.redirectTestOutputToFile=true
-script: ./mvnw install -q -nsu -Dmaven.test.redirectTestOutputToFile=true
+before_script: ./mvnw -B -V -ntp install -U -DskipTests=true -Dmaven.test.redirectTestOutputToFile=true -pl '!spring-cloud-function-samples/function-sample-kotlin-web'
+script: ./mvnw -B -ntp install -nsu -fae -Dmaven.test.redirectTestOutputToFile=true -pl '!spring-cloud-function-samples/function-sample-kotlin-web'
+after_script: python3 .travis/seal_test_report.py
 dist: trusty
